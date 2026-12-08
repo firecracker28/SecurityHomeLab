@@ -26,10 +26,14 @@ To preserve environment level isolation each container must have their own file 
 
 ## Part 2: Assumptions About Containers and How They Can Be Exploited
 ---
-### Assumption #1: Network traffic from and forwarded by the host can be trusted implicitly.
-
+### Assumption #1: Network traffic from the host or other containers can be trusted implicitly.
+- Developers often implicitly trust traffic coming from the host and the docker bridge network
+- This leads to them disabling TLS or other types of authentication between containers
 ### How that assumption can be exploited
-
+- One way this assumption can be exploited is through ARP spoofing
+- Default Docker containers do not have mutual TLS enabled so messages between containers are in plaintext
+### How I exploited that assumption
+I set up two containers, one hosting an API server with a login endpoint and another with the default Ubuntu image. I then created a third container and spoofed the MAC address using ARP poisoning and was able to intercept the login credentials.
 ### Mitigations
 
 ---
