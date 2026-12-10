@@ -28,12 +28,17 @@ To preserve environment level isolation each container must have their own file 
 ---
 ### Assumption #1: Network traffic from the host or other containers can be trusted implicitly.
 - Developers often implicitly trust traffic coming from the host and the docker bridge network
-- This leads to them disabling TLS or other types of authentication between containers
+- This leads to them not enabling TLS or other types of authentication between containers
 ### How that assumption can be exploited
 - One way this assumption can be exploited is through ARP spoofing
 - Default Docker containers do not have mutual TLS enabled so messages between containers are in plaintext
 ### How I exploited that assumption
-I set up two containers, one hosting an API server with a login endpoint and another with the default Ubuntu image. I then created a third container and spoofed the MAC address using ARP poisoning and was able to intercept the login credentials.
+#### Overview
+I set up two containers, one hosting an API server with a login endpoint and another with the default Ubuntu image. See `/api_server` to see setup of container that hosted the API server. I then set up a third container to act as the man in the middle and attempted to intercept the HTTP `/login` request from the sender container.
+#### Step by Step process
+1. I created and ran the sender container(From now on referred to as Alice) as well as the API container(now on referred to as Bob)
+<img width="1546" height="111" alt="image" src="https://github.com/user-attachments/assets/2bc1d371-2b21-47a4-8fe4-48fc16565a68" />
+2. I then created the interceptor container(From now on referred to as Mallory) and downloaded `ettercap`.
 ### Mitigations
 
 ---
@@ -45,13 +50,6 @@ I set up two containers, one hosting an API server with a login endpoint and ano
 
 ---
 ### Assumption #3: If something happens to the host kernel in one container it won't affect the host or other containers.
-
-### How that assumption can be exploited
-
-### Mitigations
-
----
-### Assumption #4: A container is an isolated system and the host cannot be accessed via the container.
 
 ### How that assumption can be exploited
 
